@@ -24,6 +24,25 @@ jobs:
       - name: Create Android project
         run: npx cap add android
 
+      - name: Set app icon
+        run: |
+          python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          res = "android/app/src/main/res"
+          sizes = {"mdpi": (48, 108), "hdpi": (72, 162), "xhdpi": (96, 216), "xxhdpi": (144, 324), "xxxhdpi": (192, 432)}
+          fg = Image.open("icon-foreground.png").convert("RGBA")
+          lg = Image.open("icon-legacy.png").convert("RGBA")
+          rd = Image.open("icon-round.png").convert("RGBA")
+          for d, (l, a) in sizes.items():
+              p = res + "/mipmap-" + d
+              os.makedirs(p, exist_ok=True)
+              lg.resize((l, l), Image.LANCZOS).save(p + "/ic_launcher.png")
+              rd.resize((l, l), Image.LANCZOS).save(p + "/ic_launcher_round.png")
+              fg.resize((a, a), Image.LANCZOS).save(p + "/ic_launcher_foreground.png")
+          PY
+
       - name: Keep screen on while the app is open
         run: |
           cat > android/app/src/main/java/com/intervaltimer/app/MainActivity.java <<'JAVA'
